@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>物竞 WUJING · 软体实验室 | vyagent.com</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23d4889a'/></svg>"
+    />
+  </head>
+  <body class="theme-suite">
+    <div id="app">
+      <div class="studio-backdrop" aria-hidden="true"></div>
+      <div class="studio-vignette" aria-hidden="true"></div>
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Custom Photorealistic Mouse-Following Tool Cursor (Hand / Black Leather Paddle / Black Cane) -->
+      <div class="tool-cursor tool-palm hidden" id="tool-cursor" aria-hidden="true">
+        <img id="tool-cursor-img" src="/cursors/hand.png" alt="" draggable="false" />
+      </div>
+
+      <!-- Editorial Top-Left Brand Wordmark + Subtle Domain & Social Links -->
+      <header class="hud-top-left" id="hud-brand">
+        <div class="wordmark-row">
+          <span class="wordmark-title">WUJING</span>
+          <span class="wordmark-sep">/</span>
+          <span class="wordmark-sub" data-i18n="brandSub">物竞 · 软体实验室</span>
+        </div>
+        <div class="brand-links-row">
+          <a class="wordmark-domain" href="https://vyagent.com" target="_blank" rel="noopener noreferrer">vyagent.com</a>
+          <span class="brand-dot" aria-hidden="true">·</span>
+          <a
+            class="social-link"
+            href="https://github.com/dushaobindoudou/wujing-softbody"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="GitHub"
+            aria-label="GitHub Repository"
+          >
+            <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+          <span class="brand-dot" aria-hidden="true">·</span>
+          <a
+            class="social-link"
+            href="https://x.com/ethlostmoeny"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="X @ethlostmoeny"
+            aria-label="X Twitter @ethlostmoeny"
+          >
+            <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+              />
+            </svg>
+            <span>@ethlostmoeny</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Top-Right Mode, Real Photographic Scene & Language Controls -->
+      <aside class="hud-top-right" id="hud-top-right">
+        <div class="hud-panel segmented-group" role="group" aria-label="Render Mode">
+          <button class="seg-btn active" data-render="studio" data-i18n="renderStudio" data-i18n-title="renderStudioTitle" title="写实影棚 (R)">实景</button>
+          <button class="seg-btn" data-render="wireframe" data-i18n="renderWireframe" data-i18n-title="renderWireframeTitle" title="形变线框 (W)">线框</button>
+          <button class="seg-btn" data-render="heatmap" data-i18n="renderHeatmap" data-i18n-title="renderHeatmapTitle" title="应力热力图 (E)">热力图</button>
+        </div>
+        <div class="hud-panel segmented-group" role="group" aria-label="Backdrop">
+          <button class="seg-btn active" data-theme="suite" data-i18n="themeSuite" data-i18n-title="themeSuiteTitle" title="暖奢套房实景">套房</button>
+          <button class="seg-btn" data-theme="ivory" data-i18n="themeIvory" data-i18n-title="themeIvoryTitle" title="法式柔光画室">画室</button>
+          <button class="seg-btn" data-theme="velvet" data-i18n="themeVelvet" data-i18n-title="themeVelvetTitle" title="暗夜丝绒烛光">丝绒</button>
+        </div>
+        <button class="hud-panel lang-btn" id="btn-lang" data-i18n="langToggleLabel" data-i18n-title="langToggleTitle" title="Switch to English">EN</button>
+      </aside>
+
+      <!-- Collapsible Physics & Optics Drawer -->
+      <section class="hud-panel lab-drawer hidden" id="lab-drawer">
+        <div class="drawer-header">
+          <span data-i18n="drawerTitle">力学与光学参数</span>
+          <button class="drawer-close" id="btn-close-drawer" aria-label="Close">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="slider-list">
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderAngle">左右视角</span><span id="lbl-angle">+16°</span></div>
+            <input type="range" id="rng-angle" min="-0.86" max="0.86" step="0.01" value="0.28" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderStiffness">软体弹性 (Stiffness)</span><span id="lbl-stiffness">0.90</span></div>
+            <input type="range" id="rng-stiffness" min="0.55" max="1.75" step="0.05" value="0.90" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderDamping">晃动阻尼 (Damping)</span><span id="lbl-damping">0.18</span></div>
+            <input type="range" id="rng-damping" min="0.10" max="0.50" step="0.01" value="0.18" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderWaveSpeed">波纹速度 (Wave)</span><span id="lbl-wavespeed">1.00</span></div>
+            <input type="range" id="rng-wavespeed" min="0.60" max="1.55" step="0.05" value="1.00" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderDenier">丝袜丹尼尔 (Denier)</span><span id="lbl-denier">20D</span></div>
+            <input type="range" id="rng-denier" min="8" max="80" step="1" value="20" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderGloss">肌肤光泽 (Gloss)</span><span id="lbl-gloss">0.44</span></div>
+            <input type="range" id="rng-gloss" min="0.15" max="1.00" step="0.02" value="0.44" />
+          </label>
+          <label class="slider-row">
+            <div class="slider-head"><span data-i18n="sliderErythema">充血显红 (Erythema)</span><span id="lbl-erythema">1.18</span></div>
+            <input type="range" id="rng-erythema" min="0.0" max="2.0" step="0.05" value="1.18" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Bottom-Left Wardrobe Trigger & Popover -->
+      <section class="wardrobe-anchor" id="wardrobe-anchor">
+        <div class="hud-panel wardrobe-popover hidden" id="wardrobe-popover">
+          <div class="pop-group">
+            <span class="pop-label" data-i18n="labelSkin">肤色</span>
+            <div class="pop-chips">
+              <button class="mat-btn active" data-skin="asian"><span class="swatch swatch-asian"></span><span data-i18n-skin="asian">亚洲</span></button>
+              <button class="mat-btn" data-skin="caucasian"><span class="swatch swatch-caucasian"></span><span data-i18n-skin="caucasian">欧美</span></button>
+              <button class="mat-btn" data-skin="black"><span class="swatch swatch-black-skin"></span><span data-i18n-skin="black">黑人</span></button>
+            </div>
+          </div>
+          <div class="pop-group">
+            <span class="pop-label" data-i18n="labelShape">臀型</span>
+            <div class="pop-chips">
+              <button class="mat-btn active" data-shape="heart" data-i18n-shape="heart">蜜桃心</button>
+              <button class="mat-btn" data-shape="round" data-i18n-shape="round">饱满圆</button>
+              <button class="mat-btn" data-shape="square" data-i18n-shape="square">自然方</button>
+              <button class="mat-btn" data-shape="athletic" data-i18n-shape="athletic">紧致翘</button>
+            </div>
+          </div>
+          <div class="pop-group">
+            <span class="pop-label" data-i18n="labelPanty">内裤</span>
+            <div class="pop-chips">
+              <button class="mat-btn" data-panty="none" data-i18n-panty="none">无</button>
+              <button class="mat-btn active" data-panty="thong" data-i18n-panty="thong">蕾丝丁字</button>
+              <button class="mat-btn" data-panty="brief" data-i18n-panty="brief">纯棉三角</button>
+              <button class="mat-btn" data-panty="bikini" data-i18n-panty="bikini">丝绸系带</button>
+              <button class="mat-btn" data-panty="boyshort" data-i18n-panty="boyshort">运动平角</button>
+            </div>
+          </div>
+          <div class="pop-group">
+            <span class="pop-label" data-i18n="labelStocking">丝袜</span>
+            <div class="pop-chips">
+              <button class="mat-btn" data-stocking="none" data-i18n-stocking="none">光腿</button>
+              <button class="mat-btn active" data-stocking="thigh_black" data-i18n-stocking="thigh_black">长筒黑丝</button>
+              <button class="mat-btn" data-stocking="pantyhose_black" data-i18n-stocking="pantyhose_black">连裤黑丝</button>
+              <button class="mat-btn" data-stocking="thigh_white" data-i18n-stocking="thigh_white">长筒白丝</button>
+              <button class="mat-btn" data-stocking="pantyhose_white" data-i18n-stocking="pantyhose_white">连裤白丝</button>
+              <button class="mat-btn" data-stocking="fishnet" data-i18n-stocking="fishnet">渔网袜</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="hud-panel wardrobe-pill" id="btn-wardrobe">
+          <span class="pill-swatch swatch-asian" id="pill-swatch"></span>
+          <span class="pill-meta">
+            <small data-i18n="wardrobeSmall">穿搭与体态</small>
+            <strong id="wardrobe-summary">亚洲 · 蜜桃心 · 蕾丝丁字 · 长筒黑丝</strong>
+          </span>
+          <span class="pill-chevron" id="pill-chevron">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+          </span>
+        </button>
+      </section>
+
+      <!-- Bottom-Right Action Cluster (100% Crisp Standard SVG Icons, Zero Emojis!) -->
+      <footer class="hud-bottom-right" id="hud-bottom-right">
+        <div class="hud-panel segmented-group tool-group" role="group" aria-label="Tool">
+          <button class="seg-btn tool-btn active" data-tool="palm" data-i18n-title="toolPalmTitle" title="手掌：挥拍或轻点 (1)">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span data-i18n="toolPalm">手掌</span>
+          </button>
+          <button class="seg-btn tool-btn" data-tool="paddle" data-i18n-title="toolPaddleTitle" title="黑色皮拍：强力厚重 (2)">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M14.2 14.2 19 19a1.8 1.8 0 0 1-2.5 2.5l-4.8-4.8"/><path d="M14.5 14.5 9.8 15.6a3.5 3.5 0 0 1-3.3-.9L4.2 12.4a4.2 4.2 0 0 1 0-6l2.2-2.2a4.2 4.2 0 0 1 6 0l2.3 2.3a3.5 3.5 0 0 1 .9 3.3z"/></svg>
+            <span data-i18n="toolPaddle">皮拍</span>
+          </button>
+          <button class="seg-btn tool-btn" data-tool="cane" data-i18n-title="toolCaneTitle" title="小黑棍：清脆抽击 (3)">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M20 20 7.5 7.5"/><path d="M16.5 16.5 20 20" stroke-width="2.6"/><path d="M7.5 7.5 4.2 5.6a1.4 1.4 0 0 1-.4-1.9l.8-1a1.4 1.4 0 0 1 1.9-.2L8.4 6Z"/></svg>
+            <span data-i18n="toolCane">小黑棍</span>
+          </button>
+        </div>
+
+        <button class="hud-panel circle-btn" id="btn-sound" data-i18n-title="btnSoundTitle" title="开关音效" aria-label="Toggle Sound">
+          <svg class="ui-icon icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ui-icon icon-sound-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+        </button>
+
+        <button class="hud-panel circle-btn" id="btn-demo" data-i18n-title="btnDemoTitle" title="自动节拍演示" aria-label="Auto Demo">
+          <svg class="ui-icon icon-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg class="ui-icon icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+
+        <button class="action-pill" id="btn-cool" data-i18n-title="btnCoolTitle" title="一键消红复原">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-i18n="btnCool">复原</span>
+        </button>
+
+        <button class="hud-panel circle-btn" id="btn-params" data-i18n-title="btnParamsTitle" title="力学与视角微调" aria-label="Parameters">
+          <svg class="ui-icon" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        </button>
+
+        <button class="hud-panel circle-btn" id="btn-clean" data-i18n-title="btnCleanTitle" title="纯净录屏模式 (H)" aria-label="Clean Mode">
+          <svg class="ui-icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+        </button>
+      </footer>
+
+      <button class="clean-restore hidden" id="btn-restore-hud" title="Show UI (H)">
+        <svg class="ui-icon" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+        <span data-i18n="btnRestoreHud">恢复界面 (H)</span>
+      </button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "wujing-softbody",
+  "version": "1.0.0",
+  "private": true,
+  "description": "物竞 WUJING — Real-time 3D WebGL Soft-Body & Fabric Physics Lab (vyagent.com)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "playwright-core": "^1.50.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  }
+}

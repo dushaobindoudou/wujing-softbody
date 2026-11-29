@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+*.log
+docs/screenshots/
+public/audio/_source/
+public/audio/demo_engine.wav
