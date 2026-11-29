@@ -13,12 +13,16 @@
 | crack_b.wav | 2150 | Impact of a blow | 高频瞬态补充 |
 | paddle_wood.wav | 2182 | Wood hard hit | 拍子木质瞬态 |
 | flesh_body.wav | 2143 | Hard and quick punch | 拍子下方皮肉低频 |
-| voice_gasp_a.wav | 964 | Female astonished gasp | 轻中击抽气 |
-| voice_gasp_b.wav | 968 | Female surprised gasp | 轻中击抽气（备用） |
-| voice_pain_a.wav | 2206 | Female exclamation of pain | 重击短痛呼 |
-| voice_pain_b.wav | 2205 | Ah woman exclamation of pain | 重击痛呼（备用） |
-| breath_in.wav | 2232 | Strong breathing of a person | 吸气 |
-| breath_out.wav | 2232 | Strong breathing of a person | 呼气余韵 |
+| voice_soft_a.wav | Freesound #621773 (CC0) | Female Sigh (DarkNightPrincess) | 轻拍柔和气声叹息 |
+| voice_soft_b.wav | Freesound #377736 (CC0) | Girl sighs | 轻拍柔声轻叹 |
+| voice_soft_c.wav | Freesound #241513 (CC0) | Soft female whimper | 轻中拍克制轻吟 |
+| voice_gasp_a.wav | Freesound #646618 (CC0) | Female "Ah" (DarkNightPrincess) | 中击轻惊“啊~” |
+| voice_gasp_b.wav | Freesound #318078 (CC0) | Whimper_Gasp_1_Female (Drkvixn91) | 中击自然抽气 |
+| voice_gasp_c.wav | Freesound #534473 (CC0) | Woman breathing slice A | 中重击气声“唔~” |
+| voice_pain_a.wav | Freesound #577968 (CC0) | female-hurt (birdOfTheNorth) | 重击/小黑棍克制短促吃痛 |
+| voice_pain_b.wav | Freesound #534473 (CC0) | Woman breathing slice B | 重击气声余韵 |
+| breath_in.wav | Freesound #513408 (CC0) | Woman Breathing ASMR 02 | 柔和近场吸气 |
+| breath_out.wav | Freesound #710369 (CC0) | Female exhale_JLD | 重击后轻缓呼气余韵 |
 | cloth_slide.wav | 1898 | Cloth slide out | 丝袜/布料摩擦 |
 | room_studio_ir.wav | — | image-source 合成 | 小房间卷积混响 |
 

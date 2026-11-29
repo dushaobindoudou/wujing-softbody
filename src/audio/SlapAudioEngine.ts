@@ -4,8 +4,8 @@ type SampleName =
   | 'palm_1' | 'palm_2' | 'palm_3' | 'palm_4'
   | 'paddle_1' | 'paddle_2' | 'paddle_3'
   | 'cane_1' | 'cane_2' | 'cane_3'
-  | 'voice_soft_a' | 'voice_soft_b'
-  | 'voice_gasp_a' | 'voice_gasp_b'
+  | 'voice_soft_a' | 'voice_soft_b' | 'voice_soft_c'
+  | 'voice_gasp_a' | 'voice_gasp_b' | 'voice_gasp_c'
   | 'voice_pain_a' | 'voice_pain_b'
   | 'breath_in' | 'breath_out'
   | 'cloth_slide'
@@ -15,8 +15,8 @@ const ASSETS: SampleName[] = [
   'palm_1', 'palm_2', 'palm_3', 'palm_4',
   'paddle_1', 'paddle_2', 'paddle_3',
   'cane_1', 'cane_2', 'cane_3',
-  'voice_soft_a', 'voice_soft_b',
-  'voice_gasp_a', 'voice_gasp_b',
+  'voice_soft_a', 'voice_soft_b', 'voice_soft_c',
+  'voice_gasp_a', 'voice_gasp_b', 'voice_gasp_c',
   'voice_pain_a', 'voice_pain_b',
   'breath_in', 'breath_out',
   'cloth_slide',
@@ -59,10 +59,12 @@ export class SlapAudioEngine {
   private loading: Promise<void> | null = null;
   private lastVoiceAt = -10;
   private lastVoiceName: SampleName | null = null;
+  private activeVoiceGain: GainNode | null = null;
+  private activeVoiceSrc: AudioBufferSourceNode | null = null;
   private activeSources = 0;
 
   public enabled = true;
-  public mix: MixSettings = { impact: 1.0, voice: 0.72, room: 0.30 };
+  public mix: MixSettings = { impact: 1.0, voice: 0.78, room: 0.30 };
   public loaded = false;
 
   public unlock(): void {
@@ -186,11 +188,26 @@ export class SlapAudioEngine {
     gain: number,
     rate: number,
     destination: AudioNode,
-    opts: { offset?: number; pan?: number; lowpass?: number; highpass?: number } = {}
+    opts: { offset?: number; pan?: number; lowpass?: number; highpass?: number; monophonicVoice?: boolean } = {}
   ): void {
     const ctx = this.ctx;
     const buf = this.buffers.get(name);
     if (!ctx || !buf || gain <= 0.0005) return;
+
+    // Monophonic vocal choke: gently fade out any prior vocal clip so one human throat never overlaps itself
+    if (opts.monophonicVoice && this.activeVoiceGain && this.activeVoiceSrc) {
+      try {
+        const chokeAt = Math.max(ctx.currentTime, when - 0.015);
+        this.activeVoiceGain.gain.cancelScheduledValues(chokeAt);
+        this.activeVoiceGain.gain.setValueAtTime(this.activeVoiceGain.gain.value, chokeAt);
+        this.activeVoiceGain.gain.linearRampToValueAtTime(0.0001, chokeAt + 0.035);
+        this.activeVoiceSrc.stop(chokeAt + 0.045);
+      } catch {
+        /* already ended */
+      }
+      this.activeVoiceGain = null;
+      this.activeVoiceSrc = null;
+    }
 
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -225,9 +242,18 @@ export class SlapAudioEngine {
     node.connect(g);
     g.connect(destination);
 
+    if (opts.monophonicVoice) {
+      this.activeVoiceGain = g;
+      this.activeVoiceSrc = src;
+    }
+
     this.activeSources++;
     src.onended = () => {
       this.activeSources--;
+      if (this.activeVoiceSrc === src) {
+        this.activeVoiceSrc = null;
+        this.activeVoiceGain = null;
+      }
       try {
         g.disconnect();
         src.disconnect();
@@ -320,48 +346,49 @@ export class SlapAudioEngine {
       );
     }
 
-    // 3. Intimate, Natural Human Female Vocal Reaction (warm chest EQ, zero shrill screech!)
-    const minCooldown = ev.tool === 'cane' ? 0.68 : 0.78;
+    // 3. Intimate, Natural Human Female Vocal Reaction (studio-clean CC0, monophonic choke, silky air)
+    const minCooldown = ev.tool === 'cane' ? 0.60 : 0.70;
     const voiceReady = this.mix.voice > 0.02 && now - this.lastVoiceAt > minCooldown;
 
     if (voiceReady) {
-      // Light taps give soft breathy reaction ~45% of the time; harder hits / cane react reliably
+      // Light taps give soft breathy reaction ~50% of the time; harder hits / cane react reliably
       const caneBoost = ev.tool === 'cane' ? 0.18 : ev.tool === 'paddle' ? 0.10 : 0.0;
       const effT = Math.min(1.0, t + caneBoost);
-      const triggerChance = effT < 0.35 ? 0.48 : 0.62 + 0.34 * effT;
+      const triggerChance = effT < 0.35 ? 0.52 : 0.68 + 0.28 * effT;
 
       if (Math.random() < triggerChance) {
-        // Natural human startle reflex latency (~62–108ms after actual skin contact)
-        const reflexDelay = contactDelay + 0.062 + Math.random() * 0.046;
+        // Natural human startle reflex latency (~56–96ms after actual skin contact)
+        const reflexDelay = contactDelay + 0.056 + Math.random() * 0.040;
         let sample: SampleName;
         let vGain: number;
 
-        if (effT < 0.38) {
-          // Light pat: gentle warm breathy inhale/sigh
-          sample = this.pickVoice(['voice_soft_a', 'voice_soft_b']);
-          vGain = this.mix.voice * (0.34 + 0.16 * effT);
-        } else if (effT < 0.74) {
-          // Medium slap / firm paddle: crisp intimate startled gasp
-          sample = this.pickVoice(['voice_gasp_a', 'voice_gasp_b', 'voice_soft_a']);
-          vGain = this.mix.voice * (0.44 + 0.18 * effT);
+        if (effT < 0.36) {
+          // Light pat: delicate breathy sigh / soft restrained "mm..."
+          sample = this.pickVoice(['voice_soft_a', 'voice_soft_b', 'voice_soft_c']);
+          vGain = this.mix.voice * (0.42 + 0.18 * effT);
+        } else if (effT < 0.72) {
+          // Medium slap / firm paddle: crisp tender "Ah~" / startled breathy gasp / soft "uh~"
+          sample = this.pickVoice(['voice_gasp_a', 'voice_gasp_b', 'voice_gasp_c', 'voice_soft_c']);
+          vGain = this.mix.voice * (0.50 + 0.20 * effT);
         } else {
-          // Heavy slap / sharp black cane: warm restrained reaction (mixed with gasp for organic variety)
-          sample = this.pickVoice(['voice_pain_a', 'voice_pain_b', 'voice_gasp_a', 'voice_gasp_b']);
-          vGain = this.mix.voice * (0.48 + 0.22 * effT);
+          // Heavy slap / sharp black cane: authentic restrained flinch & breathless "ooh~/ah~"
+          sample = this.pickVoice(['voice_pain_a', 'voice_pain_b', 'voice_gasp_a', 'voice_gasp_c']);
+          vGain = this.mix.voice * (0.56 + 0.22 * effT);
         }
 
-        const voiceRate = 0.96 + Math.random() * 0.08;
+        const voiceRate = 0.975 + Math.random() * 0.05;
         this.playSample(sample, now + reflexDelay, vGain, voiceRate, this.mixBus, {
-          pan: pan * 0.18,
-          lowpass: 5400,
+          pan: pan * 0.16,
+          lowpass: 8400,
+          monophonicVoice: true,
         });
         this.lastVoiceAt = now;
 
-        // Subtle shaky warm exhale after heavier hits (makes the human presence feel remarkably real!)
-        if (effT > 0.58 && Math.random() < 0.62) {
-          this.playSample('breath_out', now + reflexDelay + 0.34 + Math.random() * 0.06, vGain * 0.42, 0.96 + Math.random() * 0.06, this.mixBus, {
-            pan: pan * 0.14,
-            lowpass: 4200,
+        // Subtle silky ASMR exhale after heavier hits (gives lifelike physical presence)
+        if (effT > 0.58 && Math.random() < 0.55) {
+          this.playSample('breath_out', now + reflexDelay + 0.36 + Math.random() * 0.06, vGain * 0.36, 0.98 + Math.random() * 0.04, this.mixBus, {
+            pan: pan * 0.12,
+            lowpass: 6200,
           });
         }
       }

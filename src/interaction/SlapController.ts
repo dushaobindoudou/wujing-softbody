@@ -15,7 +15,6 @@ interface ImpactRing {
   age: number;
   duration: number;
   color: string;
-  label: string;
 }
 
 export interface SlapControllerCallbacks {
@@ -229,7 +228,6 @@ export class SlapController {
 
   public spawnImpactVisuals(x: number, y: number, force: number): void {
     const color = force > 1.05 ? 'rgba(255, 96, 134, 0.78)' : 'rgba(255, 168, 188, 0.65)';
-    const gVal = (force * 6.8).toFixed(1);
 
     this.rings.push({
       x,
@@ -239,7 +237,6 @@ export class SlapController {
       age: 0,
       duration: 0.30,
       color,
-      label: force > 0.6 ? `${gVal}G` : '',
     });
   }
 
@@ -456,7 +453,7 @@ export class SlapController {
       ctx.restore();
     }
 
-    // 2. Subtle impact shockwave ring + G-force readout
+    // 2. Subtle impact shockwave ring
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];
       r.age += dt;
@@ -476,14 +473,6 @@ export class SlapController {
       ctx.beginPath();
       ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
       ctx.stroke();
-
-      if (r.label) {
-        ctx.fillStyle = '#fff';
-        ctx.globalAlpha = (1 - t) * 0.85;
-        ctx.font = '600 11px "Inter", -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(r.label, r.x, r.y - rad * 0.25 - 6);
-      }
       ctx.restore();
     }
   }
