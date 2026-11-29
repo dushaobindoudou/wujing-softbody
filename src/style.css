@@ -674,12 +674,82 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 
+/* Share Popover */
+.share-popover {
+  position: fixed;
+  right: 24px;
+  bottom: 72px;
+  z-index: 15;
+  min-width: 156px;
+  padding: 6px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.share-popover.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.97);
+}
+
+.share-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.90);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.share-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.share-item.copied {
+  color: #ffd3df;
+  background: rgba(229, 131, 152, 0.22);
+}
+
+.share-item.hidden {
+  display: none;
+}
+
+.share-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share-icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
 /* Clean Recording Mode */
 body.clean-mode .hud-top-left,
 body.clean-mode .hud-top-right,
 body.clean-mode .wardrobe-anchor,
 body.clean-mode .hud-bottom-right,
-body.clean-mode .lab-drawer {
+body.clean-mode .lab-drawer,
+body.clean-mode .share-popover {
   opacity: 0 !important;
   pointer-events: none !important;
 }
@@ -787,5 +857,9 @@ body.clean-mode .lab-drawer {
     bottom: 58px;
     width: calc(100vw - 24px);
     max-width: 280px;
+  }
+  .share-popover {
+    right: 12px;
+    bottom: 58px;
   }
 }

@@ -1,4 +1,4 @@
-import { I18N, type LangId } from '../i18n';
+import { I18N, LANG_ORDER, type LangId } from '../i18n';
 import type {
   GluteShapeId,
   PantyStyleId,
@@ -42,7 +42,14 @@ export class HudController {
   private readonly btnSound = document.getElementById('btn-sound')!;
   private readonly btnDemo = document.getElementById('btn-demo')!;
   private readonly btnParams = document.getElementById('btn-params')!;
+  private readonly btnShare = document.getElementById('btn-share');
+  private readonly sharePopover = document.getElementById('share-popover');
+  private readonly btnShareX = document.getElementById('btn-share-x');
+  private readonly btnShareCopy = document.getElementById('btn-share-copy');
+  private readonly lblShareCopy = document.getElementById('lbl-share-copy');
+  private readonly btnShareNative = document.getElementById('btn-share-native');
   private readonly btnRestoreHud = document.getElementById('btn-restore-hud')!;
+  private copyResetTimer: number | null = null;
   private readonly rngAngle = document.getElementById('rng-angle') as HTMLInputElement;
   private readonly lblAngle = document.getElementById('lbl-angle')!;
 
@@ -77,11 +84,15 @@ export class HudController {
     this.cb = cb;
 
     try {
-      const saved = localStorage.getItem('wujing_lang');
-      if (saved === 'en' || saved === 'zh') {
+      const saved = localStorage.getItem('wujing_lang') as LangId | null;
+      if (saved && LANG_ORDER.includes(saved)) {
         this.lang = saved;
-      } else if (typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('zh')) {
-        this.lang = 'en';
+      } else if (typeof navigator !== 'undefined') {
+        const nav = (navigator.language || '').toLowerCase();
+        if (nav.startsWith('ja')) this.lang = 'ja';
+        else if (nav.startsWith('ko')) this.lang = 'ko';
+        else if (nav.startsWith('zh')) this.lang = 'zh';
+        else this.lang = 'en';
       }
     } catch {
       // Ignore storage access errors
@@ -104,7 +115,8 @@ export class HudController {
 
   private applyLanguage(lang: LangId): void {
     const dict = I18N[lang];
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang =
+      lang === 'zh' ? 'zh-CN' : lang === 'ja' ? 'ja' : lang === 'ko' ? 'ko' : 'en';
     document.title = dict.pageTitle;
 
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -152,9 +164,11 @@ export class HudController {
   }
 
   private bindUI(): void {
-    // Language toggle (ZH <-> EN)
+    // Language toggle (ZH -> EN -> JA -> KO)
     this.btnLang?.addEventListener('click', () => {
-      this.setLanguage(this.lang === 'zh' ? 'en' : 'zh');
+      const idx = LANG_ORDER.indexOf(this.lang);
+      const next = LANG_ORDER[(idx + 1) % LANG_ORDER.length];
+      this.setLanguage(next);
     });
     // Wardrobe popover toggle
     this.btnWardrobe.addEventListener('click', () => {
@@ -259,10 +273,92 @@ export class HudController {
     this.btnParams.addEventListener('click', () => {
       const hidden = this.drawer.classList.toggle('hidden');
       this.btnParams.classList.toggle('active', !hidden);
+      if (!hidden) {
+        this.sharePopover?.classList.add('hidden');
+        this.btnShare?.classList.remove('active');
+      }
     });
     document.getElementById('btn-close-drawer')!.addEventListener('click', () => {
       this.drawer.classList.add('hidden');
       this.btnParams.classList.remove('active');
+    });
+
+    // Overseas-first Share popover (X / Copy Link / Mobile Native Share)
+    const shareUrl = 'https://wujing.vyagent.com/';
+    const closeShare = () => {
+      this.sharePopover?.classList.add('hidden');
+      this.btnShare?.classList.remove('active');
+    };
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      this.btnShareNative?.classList.remove('hidden');
+    }
+
+    this.btnShare?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const hidden = this.sharePopover?.classList.toggle('hidden') ?? true;
+      this.btnShare?.classList.toggle('active', !hidden);
+      if (!hidden) {
+        this.drawer.classList.add('hidden');
+        this.btnParams.classList.remove('active');
+      }
+    });
+
+    this.btnShareX?.addEventListener('click', () => {
+      const dict = I18N[this.lang];
+      const intent = `https://x.com/intent/tweet?text=${encodeURIComponent(dict.shareTweetText)}&url=${encodeURIComponent(shareUrl)}`;
+      window.open(intent, '_blank', 'noopener,noreferrer');
+      closeShare();
+    });
+
+    this.btnShareCopy?.addEventListener('click', async () => {
+      const dict = I18N[this.lang];
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+      } catch {
+        // Ignore clipboard denial
+      }
+      if (this.lblShareCopy) this.lblShareCopy.textContent = dict.shareCopied;
+      this.btnShareCopy?.classList.add('copied');
+      if (this.copyResetTimer !== null) window.clearTimeout(this.copyResetTimer);
+      this.copyResetTimer = window.setTimeout(() => {
+        if (this.lblShareCopy) this.lblShareCopy.textContent = I18N[this.lang].shareCopy;
+        this.btnShareCopy?.classList.remove('copied');
+        closeShare();
+      }, 1100);
+    });
+
+    this.btnShareNative?.addEventListener('click', async () => {
+      const dict = I18N[this.lang];
+      try {
+        await navigator.share({
+          title: dict.pageTitle,
+          text: dict.shareTweetText,
+          url: shareUrl,
+        });
+      } catch {
+        // User cancelled native share sheet
+      }
+      closeShare();
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.sharePopover || this.sharePopover.classList.contains('hidden')) return;
+      const target = e.target as Node | null;
+      if (target && !this.sharePopover.contains(target) && !this.btnShare?.contains(target)) {
+        closeShare();
+      }
     });
 
     // Clean recording mode
