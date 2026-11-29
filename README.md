@@ -4,7 +4,7 @@ Real-time 3D WebGL viscoelastic soft-body physics, photorealistic human skin & l
 
 - **Live**: [https://wujing.vyagent.com](https://wujing.vyagent.com)
 - **Site**: [https://vyagent.com](https://vyagent.com)
-- **X / Twitter**: [@ethlostmoeny](https://x.com/ethlostmoeny)
+- **X / Twitter**: [@ethlostmoney](https://x.com/ethlostmoney)
 
 ---
 
